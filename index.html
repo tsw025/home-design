@@ -109,8 +109,8 @@ select{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:4
   <aside class="panel">
     <header>
       <div class="eyebrow">CK/181 · Concept study, not for construction</div>
-      <h1>Two roofs for one plan</h1>
-      <p class="lede">Same rooms, same ground floor plan. Only the roof changes, so you can see what happens to the tall blind wall on grid 06 and to bedroom 01.</p>
+      <h1>Three options for one plan</h1>
+      <p class="lede">Same rooms, same ground floor plan. Only the roof and finishes change, so you can see what happens to the tall blind wall on grid 06 and to bedroom 01.</p>
     </header>
 
     <section>
@@ -244,9 +244,6 @@ const TX={
   ceiling: canvasTex(64,64,(g,w,h)=>{ g.fillStyle="#C49A6C"; g.fillRect(0,0,w,h); g.fillStyle="#A97F55"; for(let y=0;y<h;y+=16) g.fillRect(0,y,w,1.5); }),
   deck: canvasTex(64,256,(g,w,h)=>{ g.fillStyle="#9A6B45"; g.fillRect(0,0,w,h); for(let x=0;x<w;x+=16){ g.fillStyle=["#8E613D","#A6774F","#93653F","#A0704A"][x/16%4]; g.fillRect(x+1,0,14,h);} }),
   perf: canvasTex(128,128,(g,w,h)=>{ g.fillStyle="#7E4D2C"; g.fillRect(0,0,w,h); g.fillStyle="#20140A"; for(let i=0;i<4;i++)for(let j=0;j<4;j++){ g.beginPath(); g.arc(i*32+16,j*32+16,7,0,7); g.fill(); } }),
-  lime: canvasTex(256,256,(g,w,h)=>{ g.fillStyle="#FFFFFF"; g.fillRect(0,0,w,h);
-    for(let i=0;i<90;i++){ const x=Math.random()*w, y=Math.random()*h, r=10+Math.random()*45, gr=g.createRadialGradient(x,y,0,x,y,r);
-      const c=Math.random()<.6?"200,180,150":"255,250,240"; gr.addColorStop(0,`rgba(${c},.28)`); gr.addColorStop(1,`rgba(${c},0)`); g.fillStyle=gr; g.fillRect(x-r,y-r,2*r,2*r); } }),
   clay: canvasTex(512,512,(g,w,h)=>{ const cols=["#9E5034","#934A31","#A85C40","#87422B","#A05A3E","#8E4F35","#7A3D28","#AD6849"];
     for(let i=0;i<4;i++) for(let j=0;j<8;j++){ const x=i*128, y=j*64, cap=j%2===0, gr=g.createLinearGradient(0,y,0,y+64);
       g.fillStyle=cols[Math.floor(Math.random()*cols.length)]; g.fillRect(x,y,128,64);
@@ -381,14 +378,14 @@ const SCHEMES={
     good:["No box gutter: all roof water drains away from the boundary, so there's less maintenance and fewer places to leak.","The deck gets a private, sheltered garden wall on the neighbour's side.","One continuous roof line as the architect designed it, so it's the smallest change to the drawings.","The deck is screened from the dining room by a plain wall, so it stays private."],
     watch:["The 18'-2\" blind wall stays, so the west sun still heats it.","Bedroom 01 keeps its 13 to 15 ft sloping ceiling. A flat ceiling at about 10 ft, with a ventilated space above, would make it cosier and easier to cool.","The slab still needs waterproofing, laid to fall toward courtyard 03.","The living room gets an 11'-3\" ceiling instead of the very tall one in option A."]},
 };
-// option E: same plan and roof line as A, finished like Casa Serena (lime-washed plaster, timber joinery, clay tiles,
+// option E: same plan and roof line as A, finished like Casa Serena (white plaster, timber joinery, clay tiles,
 // deep rust fascia) with the blind wall broken into offset plaster planes and a timber-clad band above them
-SCHEMES.E={ key:"E", name:"Lime plaster and clay tiles", tag:"Option A's plan and roof in warm lime plaster, timber and clay tile", over:"Clay tiles, fall to grid 01", style:"serena",
+SCHEMES.E={ key:"E", name:"Clay tiles and stepped wall", tag:"Option A's plan and roof with white plaster, timber and clay tile", over:"Clay tiles, fall to grid 01", style:"serena",
   panels:SCHEMES.A.panels.map(p=>Object.assign({},p,{thick:0.9})),
   east:[[0,52.5,fA(47.25)]], cler:[], tank:{x0:34,x1:47.25,z0:36.25,z1:42,y0:12.5,y1:19.5},
-  planes:[[-0.3,9.6,12.6,0.55],[9.9,14.9,10.8,0.35],[15.2,25.2,9.6,0.5],[25.5,34,13.6,0.7],[34.3,42.4,15.4,0.45],[42.7,52.8,12.2,0.6]],
-  desc:"A new look on the same plan, taken from the Casa Serena photos. Walls are a warm lime-washed plaster, the glass doors and windows get timber frames, and the single sloping roof is finished in clay barrel tiles with a deep rust-brown fascia and exposed timber rafters at the eave. The blind wall is no longer one flat 18'-2\" face: it breaks into six plaster planes of different heights that step in and out, with vertical timber cladding in the gaps between them and above them up to the roof.",
-  good:["The blind wall reads as a set of separate blocks, so the long boundary face feels lower and softer.","Lime plaster breathes and weathers well in a humid climate, and the warm colour hides monsoon staining better than white.","Clay tiles keep the roof cooler than sheet and are quieter in heavy rain.","Nothing in the plan changes, so the drawings only need new finishes and a roof spec."],
+  planes:[[-0.3,9.6,12.6,0.55],[9.9,14.9,12.6,0.35],[15.2,25.2,12.6,0.5],[25.5,34,12.6,0.7],[34.3,42.4,12.6,0.45],[42.7,52.8,12.6,0.6]],   // one level top at 12'-7" (Tharinda)
+  desc:"A new look on the same plan, taken from the Casa Serena photos. Walls stay white plaster, the glass doors and windows get timber frames, and the single sloping roof is finished in clay barrel tiles with a deep rust-brown fascia and exposed timber rafters at the eave. The blind wall is no longer one flat 18'-2\" face: it breaks into six plaster blocks that step in and out, all with one level top at 12'-7\", and vertical timber cladding fills the gaps between them and the band above them up to the roof.",
+  good:["The blind wall reads as a set of separate blocks, so the long boundary face feels lower and softer.","The level top line ties the blocks together, so the timber band reads as one clean strip under the roof.","Clay tiles keep the roof cooler than sheet and are quieter in heavy rain.","Nothing in the plan changes, so the drawings only need new finishes and a roof spec."],
   watch:["Clay barrel tiles usually need a pitch of about 17° or more. Option A's roof is only about 8°, so tiles need a fully waterproof underlay, or use a clay-coloured tile-profile sheet instead.","Tiles weigh roughly five times what sheet does, so the rafters and the blind wall need checking by the engineer.","The planes step out up to 8\": keep them inside the boundary line by building them into the wall thickness.","Timber cladding on the west-facing wall needs a good oil finish and a gap behind it to stay dry."]};
 // the roof sheet stops at the water tank slab (roof plan A-04), so split each panel around it
 const SHAFT={x0:43.3,x1:46.75,z0:36.75,z1:41.5};          // open to sky over the bedroom 01 washroom shower
@@ -630,8 +627,7 @@ function build(key){
   dyn=new THREE.Group(); scene.add(dyn);
   const roofG=new THREE.Group(); roofG.name="roof"; dyn.add(roofG);
   const serena=sch.style==="serena";
-  M.plaster.color.set(serena?"#D9C4A3":"#EEECE6"); M.fascia.color.set(serena?"#45200F":"#6B4A33");
-  if(M.plaster.map!==(serena?TX.lime:null)){ M.plaster.map=serena?TX.lime:null; M.plaster.needsUpdate=true; } M.teak.color.set(serena?"#93633C":"#7A4A2A");
+  M.fascia.color.set(serena?"#45200F":"#6B4A33");   // walls stay white plaster in every option (Tharinda) M.teak.color.set(serena?"#93633C":"#7A4A2A");
   M.frame.color.set(serena?"#8C6440":"#3A3B3A"); M.frame.metalness=serena?0:0.4; M.frame.roughness=serena?0.7:0.5;
 
   // walls
