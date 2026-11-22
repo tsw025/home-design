@@ -244,6 +244,16 @@ const TX={
   ceiling: canvasTex(64,64,(g,w,h)=>{ g.fillStyle="#C49A6C"; g.fillRect(0,0,w,h); g.fillStyle="#A97F55"; for(let y=0;y<h;y+=16) g.fillRect(0,y,w,1.5); }),
   deck: canvasTex(64,256,(g,w,h)=>{ g.fillStyle="#9A6B45"; g.fillRect(0,0,w,h); for(let x=0;x<w;x+=16){ g.fillStyle=["#8E613D","#A6774F","#93653F","#A0704A"][x/16%4]; g.fillRect(x+1,0,14,h);} }),
   perf: canvasTex(128,128,(g,w,h)=>{ g.fillStyle="#7E4D2C"; g.fillRect(0,0,w,h); g.fillStyle="#20140A"; for(let i=0;i<4;i++)for(let j=0;j<4;j++){ g.beginPath(); g.arc(i*32+16,j*32+16,7,0,7); g.fill(); } }),
+  lime: canvasTex(256,256,(g,w,h)=>{ g.fillStyle="#FFFFFF"; g.fillRect(0,0,w,h);
+    for(let i=0;i<90;i++){ const x=Math.random()*w, y=Math.random()*h, r=10+Math.random()*45, gr=g.createRadialGradient(x,y,0,x,y,r);
+      const c=Math.random()<.6?"200,180,150":"255,250,240"; gr.addColorStop(0,`rgba(${c},.28)`); gr.addColorStop(1,`rgba(${c},0)`); g.fillStyle=gr; g.fillRect(x-r,y-r,2*r,2*r); } }),
+  clay: canvasTex(512,512,(g,w,h)=>{ const cols=["#9E5034","#934A31","#A85C40","#87422B","#A05A3E","#8E4F35","#7A3D28","#AD6849"];
+    for(let i=0;i<4;i++) for(let j=0;j<8;j++){ const x=i*128, y=j*64, cap=j%2===0, gr=g.createLinearGradient(0,y,0,y+64);
+      g.fillStyle=cols[Math.floor(Math.random()*cols.length)]; g.fillRect(x,y,128,64);
+      const a=cap?[.38,0,.38]:[0,.42,0]; gr.addColorStop(0,`rgba(40,18,8,${cap?.5:.05})`); gr.addColorStop(.5,cap?"rgba(255,225,190,.22)":"rgba(40,18,8,.38)"); gr.addColorStop(1,`rgba(40,18,8,${cap?.5:.05})`);
+      g.fillStyle=gr; g.fillRect(x,y,128,64);
+      for(let k=0;k<40;k++){ g.fillStyle=Math.random()<.5?"rgba(70,60,45,.18)":"rgba(230,200,170,.16)"; g.fillRect(x+Math.random()*128,y+Math.random()*64,3+Math.random()*7,2+Math.random()*4); }
+      g.fillStyle="rgba(30,12,4,.55)"; g.fillRect(x,y,7,64); g.fillStyle="rgba(255,220,190,.25)"; g.fillRect(x+7,y,3,64); } }),
   screen: canvasTex(128,128,(g,w,h)=>{ g.fillStyle="#CFCBC2"; g.fillRect(0,0,w,h); g.fillStyle="#3B3A36"; for(let i=0;i<4;i++)for(let j=0;j<4;j++){ g.beginPath(); g.arc(i*32+16,j*32+16,10,0,7); g.fill(); } }),
 };
 function texRep(t,u,v){ const c=t.clone(); c.needsUpdate=true; c.repeat.set(u,v); return c; }
@@ -277,6 +287,8 @@ const M={
   airLine:new THREE.MeshBasicMaterial({color:"#5AA6D2",depthTest:false,transparent:true,opacity:0.32,depthWrite:false}),
   mesh:new THREE.MeshStandardMaterial({map:canvasTex(64,64,(g,w,h)=>{ g.clearRect(0,0,w,h); g.strokeStyle="#2E3130"; g.lineWidth=3; g.beginPath(); g.moveTo(0,0); g.lineTo(w,h); g.moveTo(w,0); g.lineTo(0,h); g.stroke(); }),transparent:true,alphaTest:0.4,side:THREE.DoubleSide,roughness:0.6,metalness:0.4}),
   zinc:new THREE.MeshStandardMaterial({color:"#9AA3A6",roughness:0.35,metalness:0.7}),
+  clad:new THREE.MeshStandardMaterial({color:"#8A6440",roughness:0.8}),
+  cladJ:new THREE.MeshStandardMaterial({color:"#4E3420",roughness:0.9}),
   pipe:new THREE.MeshBasicMaterial({color:"#2F86B8",depthTest:false,transparent:true,opacity:0.45,depthWrite:false}),
 };
 const GEO={cone:new THREE.ConeGeometry(0.4,1.2,8).rotateX(Math.PI/2),drop:new THREE.SphereGeometry(0.28,8,6)};
@@ -369,6 +381,15 @@ const SCHEMES={
     good:["No box gutter: all roof water drains away from the boundary, so there's less maintenance and fewer places to leak.","The deck gets a private, sheltered garden wall on the neighbour's side.","One continuous roof line as the architect designed it, so it's the smallest change to the drawings.","The deck is screened from the dining room by a plain wall, so it stays private."],
     watch:["The 18'-2\" blind wall stays, so the west sun still heats it.","Bedroom 01 keeps its 13 to 15 ft sloping ceiling. A flat ceiling at about 10 ft, with a ventilated space above, would make it cosier and easier to cool.","The slab still needs waterproofing, laid to fall toward courtyard 03.","The living room gets an 11'-3\" ceiling instead of the very tall one in option A."]},
 };
+// option E: same plan and roof line as A, finished like Casa Serena (lime-washed plaster, timber joinery, clay tiles,
+// deep rust fascia) with the blind wall broken into offset plaster planes and a timber-clad band above them
+SCHEMES.E={ key:"E", name:"Lime plaster and clay tiles", tag:"Option A's plan and roof in warm lime plaster, timber and clay tile", over:"Clay tiles, fall to grid 01", style:"serena",
+  panels:SCHEMES.A.panels.map(p=>Object.assign({},p,{thick:0.9})),
+  east:[[0,52.5,fA(47.25)]], cler:[], tank:{x0:34,x1:47.25,z0:36.25,z1:42,y0:12.5,y1:19.5},
+  planes:[[-0.3,9.6,12.6,0.55],[9.9,14.9,10.8,0.35],[15.2,25.2,9.6,0.5],[25.5,34,13.6,0.7],[34.3,42.4,15.4,0.45],[42.7,52.8,12.2,0.6]],
+  desc:"A new look on the same plan, taken from the Casa Serena photos. Walls are a warm lime-washed plaster, the glass doors and windows get timber frames, and the single sloping roof is finished in clay barrel tiles with a deep rust-brown fascia and exposed timber rafters at the eave. The blind wall is no longer one flat 18'-2\" face: it breaks into six plaster planes of different heights that step in and out, with vertical timber cladding in the gaps between them and above them up to the roof.",
+  good:["The blind wall reads as a set of separate blocks, so the long boundary face feels lower and softer.","Lime plaster breathes and weathers well in a humid climate, and the warm colour hides monsoon staining better than white.","Clay tiles keep the roof cooler than sheet and are quieter in heavy rain.","Nothing in the plan changes, so the drawings only need new finishes and a roof spec."],
+  watch:["Clay barrel tiles usually need a pitch of about 17° or more. Option A's roof is only about 8°, so tiles need a fully waterproof underlay, or use a clay-coloured tile-profile sheet instead.","Tiles weigh roughly five times what sheet does, so the rafters and the blind wall need checking by the engineer.","The planes step out up to 8\": keep them inside the boundary line by building them into the wall thickness.","Timber cladding on the west-facing wall needs a good oil finish and a gap behind it to stay dry."]};
 // the roof sheet stops at the water tank slab (roof plan A-04), so split each panel around it
 const SHAFT={x0:43.3,x1:46.75,z0:36.75,z1:41.5};          // open to sky over the bedroom 01 washroom shower
 const SKY2={x0:9.375,x1:11.625,z0:17.8,z1:21.025};         // open to sky over the master washroom planter bay (Tharinda's choice)
@@ -608,6 +629,10 @@ function build(key){
   if(dyn){ scene.remove(dyn); disposeGroup(dyn); }
   dyn=new THREE.Group(); scene.add(dyn);
   const roofG=new THREE.Group(); roofG.name="roof"; dyn.add(roofG);
+  const serena=sch.style==="serena";
+  M.plaster.color.set(serena?"#D9C4A3":"#EEECE6"); M.fascia.color.set(serena?"#45200F":"#6B4A33");
+  if(M.plaster.map!==(serena?TX.lime:null)){ M.plaster.map=serena?TX.lime:null; M.plaster.needsUpdate=true; } M.teak.color.set(serena?"#93633C":"#7A4A2A");
+  M.frame.color.set(serena?"#8C6440":"#3A3B3A"); M.frame.metalness=serena?0:0.4; M.frame.roughness=serena?0.7:0.5;
 
   // walls
   for(const [ax,az,bx,bz,kind,o={}] of WALLS){
@@ -639,8 +664,12 @@ function build(key){
   }
   // east boundary wall (the blind wall)
   for(const [z0,z1,h] of sch.east){
-    mesh(prism(47.25,z0,47.25,z1,0.75,0,0,h,h),M.plaster,dyn);
-    if(sch.key!=="A") box(47.6,47.9,z0,z1,h,h+0.12,M.slab,dyn); // parapet coping
+    if(sch.planes){   // E: inner plaster wall, timber-clad outer skin, offset plaster planes in front of it
+      mesh(prism(47.0,z0,47.0,z1,0.5,0,0,h,h),M.plaster,dyn); box(47.25,47.4,z0-0.3,z1+0.3,0,h,M.clad,dyn);
+      for(let z=z0-0.15;z<z1+0.3;z+=0.55) box(47.4,47.45,z-0.03,z+0.03,0,h,M.cladJ,dyn);
+      for(const [a,b,ph,d] of sch.planes) box(47.25,47.4+d,a,b,0,ph,M.plaster,dyn);
+    } else mesh(prism(47.25,z0,47.25,z1,0.75,0,0,h,h),M.plaster,dyn);
+    if(sch.key==="D") box(47.6,47.9,z0,z1,h,h+0.12,M.slab,dyn); // parapet coping
   }
   // roof panels
   for(const p of sch.panels){
@@ -648,9 +677,15 @@ function build(key){
     const g=prism(p.x0,zc,p.x1,zc,zs,p.f(p.x0)-th,p.f(p.x1)-th,p.f(p.x0),p.f(p.x1));
     let mats;
     if(p.slab){ mats=[M.slab,M.slab,texMat(TX.cement,xs/8,zs/8),M.soffit,M.slab,M.slab]; }
+    else if(serena){ mats=[M.fascia,M.fascia,texMat(TX.clay,xs/5.2,zs/6,{roughness:0.85}),texMat(TX.ceiling,1,zs/1.4),M.fascia,M.fascia]; }
     else { mats=[M.fascia,M.fascia,texMat(TX.metal,1,zs/0.7,{roughness:0.45,metalness:0.55}),texMat(TX.ceiling,1,zs/1.4),M.fascia,M.fascia]; }
     const o=new THREE.Mesh(g,mats); o.castShadow=true; o.receiveShadow=true; roofG.add(o);
   }
+  // E: exposed timber rafter tails under the front (west) eave and the paddy-side eave
+  if(serena){ const t=x=>fA(x)-0.9;
+    for(let z=-3;z<56;z+=2){ if(z>14.9&&z<43.6) continue; const xs=z>43.6?6.4:-3.4, xe=z>43.6?8.5:0; if(z>43.6&&z<52.6) continue;
+      mesh(prism(xs,z,xe+0.6,z,0.28,t(xs)-0.55,t(xe+0.6)-0.55,t(xs),t(xe+0.6)),M.clad,roofG); }
+    for(let x=1;x<47;x+=2) mesh(prism(x,-3.2,x,0.4,0.28,t(x)-0.55,t(x)-0.55,t(x),t(x)),M.clad,roofG); }
   // parking roof columns
   for(const [x,z] of [[8.75,52.5],[30.5,55.3]]){ const t=under(sch,x,z); if(t) box(x-0.3,x+0.3,z-0.3,z+0.3,0,t,M.steel,dyn); }   // one free column at grid B (A-03)
   // vented band at grid 05: wall with small windows and hooded vent pockets
@@ -824,9 +859,11 @@ function airflow(sch){
 const DRAIN={
   A:{f:fA, box:[], spouts:[[8.5,31,-1,0,1.5,"west"]]},
   D:{f:fA, box:[], spouts:[[8.5,31,-1,0,1.5,"west"],[45.6,-3.3,0,-1,0,"slab"]]},
+  E:{f:fA, box:[], spouts:[[8.5,31,-1,0,1.5,"west"]]},
 };
 const RAINTXT={
   A:"The roof drains to eave gutters on the front garden side. Downpipes and one feature spout feed an underground pipe that runs down the west side, with the slope, to the canal behind the back fence. Each courtyard has a channel drain piped to the same canal.",
+  E:"Same as option A: the tiled roof drains to eave gutters on the front garden side, then down the west pipe run to the canal. Each courtyard has a channel drain piped to the same canal.",
   D:"The main roof drains exactly as in option A: to the front garden side, then down the west pipe run to the canal. The deck falls toward courtyard 03 and empties through one spout into a drained sump there.",
 };
 // underground drain runs (all options), drawn at y=0.25 when it rains; they fall with the land toward the canal
@@ -937,7 +974,7 @@ function heightTags(sch){
     dimLine(new THREE.Vector3(x,0,z),new THREE.Vector3(x,y-0.9,z),null,g); };
   const main=sch.panels.find(p=>!p.slab&&p.x0<=-3.4);
   tag("Eave "+lvlTxt(main.f(-3.4)),-3.4,main.f(-3.4)+1.4,-3.3);
-  if(sch.key!=="A") tag("High edge "+lvlTxt(main.f(31)),31,main.f(31)+1.4,7);
+  if(sch.key==="D") tag("High edge "+lvlTxt(main.f(31)),31,main.f(31)+1.4,7);
   const slab=sch.panels.find(p=>p.slab); if(slab) tag("Deck "+lvlTxt(SLAB),39,SLAB+2.6,6);
   const t=sch.tank; tag("Tank box "+lvlTxt(t.y1),(t.x0+t.x1)/2,t.y1+1.4,(t.z0+t.z1)/2);
 }
