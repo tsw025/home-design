@@ -372,7 +372,7 @@ const SCHEMES={
 // option F: option A with the dining room's paddy-side sliding doors (SD5) turned into a bed window bay, like the reading nook
 SCHEMES.F={ key:"F", name:"A with a dining bed window", tag:"The architect's roof, with the dining slides pushed out into a deep window bed", over:"Sheet, falls to grid 01", bedWindow:true,
   panels:SCHEMES.A.panels.map(p=>Object.assign({},p)), east:[[0,52.5,fA(47.25)]], cler:[], tank:{x0:34,x1:47.25,z0:36.25,z1:42,y0:12.5,y1:19.5},
-  desc:"Everything is as drawn in option A except the dining room's sliding doors to the back garden (SD5). That opening becomes a bay pushed 2'-9\" out toward the paddy fields, the same idea as the reading nook on courtyard 02. Inside is a window bed the full width of the opening: a timber platform 1'-6\" above the dining floor with a thick cushion, deep enough to sit cross-legged or lie down. The outer glass keeps the 2, 3 or 4 sliding panels, so it still opens for air, and the high glass above the beam stays as drawn.",
+  desc:"Everything is as drawn in option A except the dining room's sliding doors to the back garden (SD5). That opening becomes a bay pushed 2'-9\" out toward the paddy fields, the same idea as the reading nook on courtyard 02. Inside is a window bed the full width of the opening: a timber platform 1'-6\" above the dining floor with a thick cushion, deep enough to sit cross-legged or lie down. The outer glass is one large fixed pane with no splits, set in a bold dark frame that stands out from the wall like a picture frame. Narrow louvred slots in the two side walls let air through, and the high glass above the beam stays as drawn.",
   good:["A place to lie down and look at the paddy fields, right off the dining room.","The bay sits under the main roof's 3'-3\" overhang, so it stays dry in rain with the slides open.","The dining room gains about 35 sq ft of floor without moving any walls.","The high glass above the beam is unchanged, so the dining room keeps its light."],
   watch:["The dining room loses its garden door. You'd reach the back garden through the living room's SD4 doors or the back door by the washroom.","The bay needs its own small slab roof and a footing, or a cantilever from the floor slab; ask the engineer which.","Glass on the paddy side gets low morning and late sun; a deep reveal or blind on the outer glass helps."]};
 // the roof sheet stops at the water tank slab (roof plan A-04), so split each panel around it
@@ -740,17 +740,25 @@ function bedWindow(ax,az,bx,bz,tA,tB,lvl,L,g){
   if(Math.min(t0,t1)-beamTop>0.5) highGlass(a,b,beamTop,t0,t1,g,SLIDES,xb-xa);
   // bay: base, side walls, flat roof, upstand, sliding glass, wall over the glass
   box(xa,xb,zo-0.375,az,gl,sill-0.3,M.plinth,g);
-  box(xa-0.75,xa,zo-0.375,az-0.5,gl,ceil,M.plaster,g); box(xb,xb+0.75,zo-0.375,az-0.5,gl,ceil,M.plaster,g);
+  // side walls, each with a narrow louvred slot so the bay still breathes without splitting the view
+  const s0=zo+0.5, s1=zo+1.7, vy0=sill+0.1, vy1=lvl+8.3;
+  for(const [x0,x1] of [[xa-0.75,xa],[xb,xb+0.75]]){ const xc=(x0+x1)/2;
+    box(x0,x1,zo-0.375,s0,gl,ceil,M.plaster,g); box(x0,x1,s1,az-0.5,gl,ceil,M.plaster,g);
+    box(x0,x1,s0,s1,gl,vy0,M.plaster,g); box(x0,x1,s0,s1,vy1,ceil,M.plaster,g); louvres(xc,s0,xc,s1,vy0,vy1,g); }
   box(xa-1.1,xb+1.1,zo-1.0,az+0.2,ceil,ceil+0.55,M.slab,g);
   box(xa,xb,zo-0.375,zo+0.2,gl,sill+0.1,M.plaster,g);
-  glazing(xa,zo,xb,zo,sill+0.1,sill+0.1,lvl+8.3,lvl+8.3,g,(xb-xa)/SLIDES);
+  // one large fixed pane in a bold picture frame that stands proud of the wall
+  mesh(prism(xa,zo,xb,zo,0.05,vy0,vy0,vy1,vy1),M.glass,g,false);
+  const fw=0.55, fz0=zo-0.95, fz1=zo+0.1;
+  box(xa-fw,xb+fw,fz0,fz1,vy0-fw,vy0,M.frame,g); box(xa-fw,xb+fw,fz0,fz1,vy1,vy1+fw,M.frame,g);
+  box(xa-fw,xa,fz0,fz1,vy0,vy1,M.frame,g); box(xb,xb+fw,fz0,fz1,vy0,vy1,M.frame,g);
   box(xa,xb,zo-0.375,zo+0.2,lvl+8.3,ceil,M.plaster,g);
   // timber platform with a thick cushion and a few pillows
   box(xa+0.05,xb-0.05,zo+0.2,az+0.45,sill-0.3,sill,M.oak,g);
   box(xa+0.15,xb-0.15,zo+0.3,az+0.3,sill,sill+0.45,M.bed,g);
   for(const [x,w] of [[xa+0.4,1.6],[xa+2.2,1.4],[xb-2.0,1.6]]) box(x,x+w,zo+0.35,zo+0.9,sill+0.45,sill+1.5,M.sofa,g);
   // low planting along the outside of the bay
-  for(let x=xa;x<xb;x+=0.9){ const o=new THREE.Mesh(new THREE.IcosahedronGeometry(0.4+(x*7%3)*0.1,0),M.leaf[Math.floor(x*3)%4]); o.position.set(x+0.45,gl+0.45,zo-0.9); o.scale.y=1.3; o.castShadow=true; g.add(o); }
+  for(let x=xa;x<xb;x+=0.9){ const o=new THREE.Mesh(new THREE.IcosahedronGeometry(0.4+(x*7%3)*0.1,0),M.leaf[Math.floor(x*3)%4]); o.position.set(x+0.45,gl+0.45,zo-1.5); o.scale.y=1.3; o.castShadow=true; g.add(o); }
 }
 // reading nook: alcove pushed 2' into courtyard 02 so the corridor keeps its full width;
 // tall picture window on the alcove's outer wall, floating bench and shelf inside (the plan's BW position)
