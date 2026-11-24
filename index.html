@@ -110,7 +110,7 @@ select{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:4
     <header>
       <div class="eyebrow">CK/181 · Concept study, not for construction</div>
       <h1>Three options for one plan</h1>
-      <p class="lede">Same rooms, same ground floor plan. Only the roof and finishes change, so you can see what happens to the tall blind wall on grid 06 and to bedroom 01.</p>
+      <p class="lede">Same rooms, same ground floor plan. Only the roof and the dining window change, so you can see what happens to the tall blind wall on grid 06 and to bedroom 01.</p>
     </header>
 
     <section>
@@ -244,13 +244,6 @@ const TX={
   ceiling: canvasTex(64,64,(g,w,h)=>{ g.fillStyle="#C49A6C"; g.fillRect(0,0,w,h); g.fillStyle="#A97F55"; for(let y=0;y<h;y+=16) g.fillRect(0,y,w,1.5); }),
   deck: canvasTex(64,256,(g,w,h)=>{ g.fillStyle="#9A6B45"; g.fillRect(0,0,w,h); for(let x=0;x<w;x+=16){ g.fillStyle=["#8E613D","#A6774F","#93653F","#A0704A"][x/16%4]; g.fillRect(x+1,0,14,h);} }),
   perf: canvasTex(128,128,(g,w,h)=>{ g.fillStyle="#7E4D2C"; g.fillRect(0,0,w,h); g.fillStyle="#20140A"; for(let i=0;i<4;i++)for(let j=0;j<4;j++){ g.beginPath(); g.arc(i*32+16,j*32+16,7,0,7); g.fill(); } }),
-  clay: canvasTex(512,512,(g,w,h)=>{ const cols=["#9E5034","#934A31","#A85C40","#87422B","#A05A3E","#8E4F35","#7A3D28","#AD6849"];
-    for(let i=0;i<4;i++) for(let j=0;j<8;j++){ const x=i*128, y=j*64, cap=j%2===0, gr=g.createLinearGradient(0,y,0,y+64);
-      g.fillStyle=cols[Math.floor(Math.random()*cols.length)]; g.fillRect(x,y,128,64);
-      const a=cap?[.38,0,.38]:[0,.42,0]; gr.addColorStop(0,`rgba(40,18,8,${cap?.5:.05})`); gr.addColorStop(.5,cap?"rgba(255,225,190,.22)":"rgba(40,18,8,.38)"); gr.addColorStop(1,`rgba(40,18,8,${cap?.5:.05})`);
-      g.fillStyle=gr; g.fillRect(x,y,128,64);
-      for(let k=0;k<40;k++){ g.fillStyle=Math.random()<.5?"rgba(70,60,45,.18)":"rgba(230,200,170,.16)"; g.fillRect(x+Math.random()*128,y+Math.random()*64,3+Math.random()*7,2+Math.random()*4); }
-      g.fillStyle="rgba(30,12,4,.55)"; g.fillRect(x,y,7,64); g.fillStyle="rgba(255,220,190,.25)"; g.fillRect(x+7,y,3,64); } }),
   screen: canvasTex(128,128,(g,w,h)=>{ g.fillStyle="#CFCBC2"; g.fillRect(0,0,w,h); g.fillStyle="#3B3A36"; for(let i=0;i<4;i++)for(let j=0;j<4;j++){ g.beginPath(); g.arc(i*32+16,j*32+16,10,0,7); g.fill(); } }),
 };
 function texRep(t,u,v){ const c=t.clone(); c.needsUpdate=true; c.repeat.set(u,v); return c; }
@@ -284,8 +277,6 @@ const M={
   airLine:new THREE.MeshBasicMaterial({color:"#5AA6D2",depthTest:false,transparent:true,opacity:0.32,depthWrite:false}),
   mesh:new THREE.MeshStandardMaterial({map:canvasTex(64,64,(g,w,h)=>{ g.clearRect(0,0,w,h); g.strokeStyle="#2E3130"; g.lineWidth=3; g.beginPath(); g.moveTo(0,0); g.lineTo(w,h); g.moveTo(w,0); g.lineTo(0,h); g.stroke(); }),transparent:true,alphaTest:0.4,side:THREE.DoubleSide,roughness:0.6,metalness:0.4}),
   zinc:new THREE.MeshStandardMaterial({color:"#9AA3A6",roughness:0.35,metalness:0.7}),
-  clad:new THREE.MeshStandardMaterial({color:"#8A6440",roughness:0.8}),
-  cladJ:new THREE.MeshStandardMaterial({color:"#4E3420",roughness:0.9}),
   pipe:new THREE.MeshBasicMaterial({color:"#2F86B8",depthTest:false,transparent:true,opacity:0.45,depthWrite:false}),
 };
 const GEO={cone:new THREE.ConeGeometry(0.4,1.2,8).rotateX(Math.PI/2),drop:new THREE.SphereGeometry(0.28,8,6)};
@@ -336,7 +327,7 @@ let SLIDES=2; try{ SLIDES=+localStorage.getItem("roofStudy.slides")||2; }catch(e
 const WALLS=[
   // glass walls: piers at both ends, doors below an 18" beam, then up = what fills the wall above the beam
   [0,0,0,0.5,"solid"],[0,0.5,0,3.4,"teak",{lvl:1.5,ext:true,fan:true}],[0,3.4,0,8,"solid"],[0,8,0,14,"hv",{y0:6.3,y1:7.8}],[0,14,0,14.75,"solid"],   // back washroom door D2 with fan light (A-03)
-  [0,0,6,0,"solid"],[6,0,15.25,0,"window",{south:true}],[15.25,0,30.5,0,"glass",{up:"glass",panes:"S"}],[30.5,0,47.25,0,"glass",{lvl:0.5,door:9.5,up:"glass",panes:"S"}],
+  [0,0,6,0,"solid"],[6,0,15.25,0,"window",{south:true}],[15.25,0,30.5,0,"glass",{up:"glass",panes:"S",bay:true}],[30.5,0,47.25,0,"glass",{lvl:0.5,door:9.5,up:"glass",panes:"S"}],
   [0,7,6,7,"solid"],[6,0,6,7.3,"solid"],[6,7.3,6,11.5,"hv",{y0:7.6}],[6,11.5,6,14.4,"teak"],[0,14.75,0.4,14.75,"solid"],[0.4,14.75,2.4,14.75,"teak",{ext:true}],[2.4,14.75,9.25,14.75,"solid"],[9.25,14.75,11.75,14.75,"head"],[11.75,14.75,12,14.75,"solid"],[12,14.75,24.75,14.75,"solid"],
   [30.5,14.75,47.25,14.75,"glass",{lvl:0.5,door:9.5,up:"louvre"}],
   [12,14.75,12,17.5,"solid"],[12,21,12,24.9,"solid"],[12,24.9,12,26.4,"fw"],[12,26.4,12,29,"solid"],[12,29,12,43.75,"glass",{up:"louvre"}],[24.75,14.75,24.75,29.6,"solid"],[24.75,29.6,24.75,32.6,"teak"],[24.75,32.6,24.75,43.75,"solid"],
@@ -378,15 +369,12 @@ const SCHEMES={
     good:["No box gutter: all roof water drains away from the boundary, so there's less maintenance and fewer places to leak.","The deck gets a private, sheltered garden wall on the neighbour's side.","One continuous roof line as the architect designed it, so it's the smallest change to the drawings.","The deck is screened from the dining room by a plain wall, so it stays private."],
     watch:["The 18'-2\" blind wall stays, so the west sun still heats it.","Bedroom 01 keeps its 13 to 15 ft sloping ceiling. A flat ceiling at about 10 ft, with a ventilated space above, would make it cosier and easier to cool.","The slab still needs waterproofing, laid to fall toward courtyard 03.","The living room gets an 11'-3\" ceiling instead of the very tall one in option A."]},
 };
-// option E: same plan and roof line as A, finished like Casa Serena (white plaster, timber joinery, clay tiles,
-// deep rust fascia) with the blind wall broken into offset plaster planes and a timber-clad band above them
-SCHEMES.E={ key:"E", name:"Clay tiles and stepped wall", tag:"Option A's plan and roof with white plaster, timber and clay tile", over:"Clay tiles, fall to grid 01", style:"serena",
-  panels:SCHEMES.A.panels.map(p=>Object.assign({},p,{thick:0.9})),
-  east:[[0,52.5,fA(47.25)]], cler:[], tank:{x0:34,x1:47.25,z0:36.25,z1:42,y0:12.5,y1:19.5},
-  planes:[[-0.3,9.6,12.6,0.55],[9.9,14.9,12.6,0.35],[15.2,25.2,12.6,0.5],[25.5,34,12.6,0.7],[34.3,42.4,12.6,0.45],[42.7,52.8,12.6,0.6]],   // one level top at 12'-7" (Tharinda)
-  desc:"A new look on the same plan, taken from the Casa Serena photos. Walls stay white plaster, the glass doors and windows get timber frames, and the single sloping roof is finished in clay barrel tiles with a deep rust-brown fascia and exposed timber rafters at the eave. The blind wall is no longer one flat 18'-2\" face: it breaks into six plaster blocks that step in and out, all with one level top at 12'-7\", and vertical timber cladding fills the gaps between them and the band above them up to the roof.",
-  good:["The blind wall reads as a set of separate blocks, so the long boundary face feels lower and softer.","The level top line ties the blocks together, so the timber band reads as one clean strip under the roof.","Clay tiles keep the roof cooler than sheet and are quieter in heavy rain.","Nothing in the plan changes, so the drawings only need new finishes and a roof spec."],
-  watch:["Clay barrel tiles usually need a pitch of about 17° or more. Option A's roof is only about 8°, so tiles need a fully waterproof underlay, or use a clay-coloured tile-profile sheet instead.","Tiles weigh roughly five times what sheet does, so the rafters and the blind wall need checking by the engineer.","The planes step out up to 8\": keep them inside the boundary line by building them into the wall thickness.","Timber cladding on the west-facing wall needs a good oil finish and a gap behind it to stay dry."]};
+// option F: option A with the dining room's paddy-side sliding doors (SD5) turned into a bed window bay, like the reading nook
+SCHEMES.F={ key:"F", name:"A with a dining bed window", tag:"The architect's roof, with the dining slides pushed out into a deep window bed", over:"Sheet, falls to grid 01", bedWindow:true,
+  panels:SCHEMES.A.panels.map(p=>Object.assign({},p)), east:[[0,52.5,fA(47.25)]], cler:[], tank:{x0:34,x1:47.25,z0:36.25,z1:42,y0:12.5,y1:19.5},
+  desc:"Everything is as drawn in option A except the dining room's sliding doors to the back garden (SD5). That opening becomes a bay pushed 2'-9\" out toward the paddy fields, the same idea as the reading nook on courtyard 02. Inside is a window bed the full width of the opening: a timber platform 1'-6\" above the dining floor with a thick cushion, deep enough to sit cross-legged or lie down. The outer glass keeps the 2, 3 or 4 sliding panels, so it still opens for air, and the high glass above the beam stays as drawn.",
+  good:["A place to lie down and look at the paddy fields, right off the dining room.","The bay sits under the main roof's 3'-3\" overhang, so it stays dry in rain with the slides open.","The dining room gains about 35 sq ft of floor without moving any walls.","The high glass above the beam is unchanged, so the dining room keeps its light."],
+  watch:["The dining room loses its garden door. You'd reach the back garden through the living room's SD4 doors or the back door by the washroom.","The bay needs its own small slab roof and a footing, or a cantilever from the floor slab; ask the engineer which.","Glass on the paddy side gets low morning and late sun; a deep reveal or blind on the outer glass helps."]};
 // the roof sheet stops at the water tank slab (roof plan A-04), so split each panel around it
 const SHAFT={x0:43.3,x1:46.75,z0:36.75,z1:41.5};          // open to sky over the bedroom 01 washroom shower
 const SKY2={x0:9.375,x1:11.625,z0:17.8,z1:21.025};         // open to sky over the master washroom planter bay (Tharinda's choice)
@@ -626,9 +614,6 @@ function build(key){
   if(dyn){ scene.remove(dyn); disposeGroup(dyn); }
   dyn=new THREE.Group(); scene.add(dyn);
   const roofG=new THREE.Group(); roofG.name="roof"; dyn.add(roofG);
-  const serena=sch.style==="serena";
-  M.fascia.color.set(serena?"#45200F":"#6B4A33");   // walls stay white plaster in every option (Tharinda) M.teak.color.set(serena?"#93633C":"#7A4A2A");
-  M.frame.color.set(serena?"#8C6440":"#3A3B3A"); M.frame.metalness=serena?0:0.4; M.frame.roughness=serena?0.7:0.5;
 
   // walls
   for(const [ax,az,bx,bz,kind,o={}] of WALLS){
@@ -653,6 +638,7 @@ function build(key){
         for(const y of [lvl+0.35,lvl+5.9]){ mesh(prism(ax+ux,az+uz,bx-ux,bz-uz,0.34,y,y,y+1.75,y+1.75),texMat(TX.perf,Math.max(1,L*1.5),1.75*1.5),dyn);
           if(o.main){ const s=o.main*0.19, nx=-(bz-az)/L*s, nz=(bx-ax)/L*s, m=M.mesh.clone(); m.map=texRep(M.mesh.map,L/0.08,1.75/0.08);   // fine insect mesh on the inside face
             mesh(prism(ax+ux+nx,az+uz+nz,bx-ux+nx,bz-uz+nz,0.02,y,y,y+1.75,y+1.75),m,dyn,false); } } } }
+    else if(kind==="glass"&&o.bay&&sch.bedWindow) bedWindow(ax,az,bx,bz,tA,tB,lvl,L,dyn);
     else if(kind==="glass") glassWall(ax,az,bx,bz,tA,tB,lvl,o.up||"solid",L,dyn,o.panes==="S"?SLIDES:o.panes,o.door);
     else if(kind==="nook") nook(ax,az,bz,tA,lvl,dyn);
     else if(kind==="head") mesh(prism(ax,az,bx,bz,0.75,lvl+8,lvl+8,tA,tB),M.plaster,dyn);   // open below, wall above the opening
@@ -660,11 +646,7 @@ function build(key){
   }
   // east boundary wall (the blind wall)
   for(const [z0,z1,h] of sch.east){
-    if(sch.planes){   // E: inner plaster wall, timber-clad outer skin, offset plaster planes in front of it
-      mesh(prism(47.0,z0,47.0,z1,0.5,0,0,h,h),M.plaster,dyn); box(47.25,47.4,z0-0.3,z1+0.3,0,h,M.clad,dyn);
-      for(let z=z0-0.15;z<z1+0.3;z+=0.55) box(47.4,47.45,z-0.03,z+0.03,0,h,M.cladJ,dyn);
-      for(const [a,b,ph,d] of sch.planes) box(47.25,47.4+d,a,b,0,ph,M.plaster,dyn);
-    } else mesh(prism(47.25,z0,47.25,z1,0.75,0,0,h,h),M.plaster,dyn);
+    mesh(prism(47.25,z0,47.25,z1,0.75,0,0,h,h),M.plaster,dyn);
     if(sch.key==="D") box(47.6,47.9,z0,z1,h,h+0.12,M.slab,dyn); // parapet coping
   }
   // roof panels
@@ -673,15 +655,9 @@ function build(key){
     const g=prism(p.x0,zc,p.x1,zc,zs,p.f(p.x0)-th,p.f(p.x1)-th,p.f(p.x0),p.f(p.x1));
     let mats;
     if(p.slab){ mats=[M.slab,M.slab,texMat(TX.cement,xs/8,zs/8),M.soffit,M.slab,M.slab]; }
-    else if(serena){ mats=[M.fascia,M.fascia,texMat(TX.clay,xs/5.2,zs/6,{roughness:0.85}),texMat(TX.ceiling,1,zs/1.4),M.fascia,M.fascia]; }
     else { mats=[M.fascia,M.fascia,texMat(TX.metal,1,zs/0.7,{roughness:0.45,metalness:0.55}),texMat(TX.ceiling,1,zs/1.4),M.fascia,M.fascia]; }
     const o=new THREE.Mesh(g,mats); o.castShadow=true; o.receiveShadow=true; roofG.add(o);
   }
-  // E: exposed timber rafter tails under the front (west) eave and the paddy-side eave
-  if(serena){ const t=x=>fA(x)-0.9;
-    for(let z=-3;z<56;z+=2){ if(z>14.9&&z<43.6) continue; const xs=z>43.6?6.4:-3.4, xe=z>43.6?8.5:0; if(z>43.6&&z<52.6) continue;
-      mesh(prism(xs,z,xe+0.6,z,0.28,t(xs)-0.55,t(xe+0.6)-0.55,t(xs),t(xe+0.6)),M.clad,roofG); }
-    for(let x=1;x<47;x+=2) mesh(prism(x,-3.2,x,0.4,0.28,t(x)-0.55,t(x)-0.55,t(x),t(x)),M.clad,roofG); }
   // parking roof columns
   for(const [x,z] of [[8.75,52.5],[30.5,55.3]]){ const t=under(sch,x,z); if(t) box(x-0.3,x+0.3,z-0.3,z+0.3,0,t,M.steel,dyn); }   // one free column at grid B (A-03)
   // vented band at grid 05: wall with small windows and hooded vent pockets
@@ -753,6 +729,28 @@ function glassWall(ax,az,bx,bz,tA,tB,lvl,up,L,g,panes,door=8){
   else if(up==="louvre"&&room>0.3){ const lt=beamTop+Math.min(1.5,room); louvres(a[0],a[1],b[0],b[1],beamTop,lt,g);
     mesh(prism(a[0],a[1],b[0],b[1],0.75,lt,lt,t0,t1),M.plaster,g); }
   else mesh(prism(a[0],a[1],b[0],b[1],0.75,beamTop,beamTop,t0,t1),M.plaster,g);
+}
+// option F bed window: SD5's opening stays open to a bay pushed D ft out toward the paddy fields, with a full-width window bed
+function bedWindow(ax,az,bx,bz,tA,tB,lvl,L,g){
+  const P=1.25, D=2.75, ceil=lvl+8.9, sill=lvl+1.5, gl=1.5, tAt=t=>lerp(tA,tB,t);
+  const a=[ax+P,az], b=[bx-P,bz], t0=tAt(P/L), t1=tAt(1-P/L), xa=a[0], xb=b[0], zo=az-D;
+  mesh(prism(ax,az,xa,az,1.0,0,0,tA,t0),M.plaster,g); mesh(prism(xb,bz,bx,bz,1.0,0,0,t1,tB),M.plaster,g);   // piers as drawn
+  const beamTop=Math.min(ceil+1.5,Math.min(t0,t1));
+  mesh(prism(xa,az,xb,bz,0.85,ceil,ceil,beamTop,beamTop),M.plaster,g);
+  if(Math.min(t0,t1)-beamTop>0.5) highGlass(a,b,beamTop,t0,t1,g,SLIDES,xb-xa);
+  // bay: base, side walls, flat roof, upstand, sliding glass, wall over the glass
+  box(xa,xb,zo-0.375,az,gl,sill-0.3,M.plinth,g);
+  box(xa-0.75,xa,zo-0.375,az-0.5,gl,ceil,M.plaster,g); box(xb,xb+0.75,zo-0.375,az-0.5,gl,ceil,M.plaster,g);
+  box(xa-1.1,xb+1.1,zo-1.0,az+0.2,ceil,ceil+0.55,M.slab,g);
+  box(xa,xb,zo-0.375,zo+0.2,gl,sill+0.1,M.plaster,g);
+  glazing(xa,zo,xb,zo,sill+0.1,sill+0.1,lvl+8.3,lvl+8.3,g,(xb-xa)/SLIDES);
+  box(xa,xb,zo-0.375,zo+0.2,lvl+8.3,ceil,M.plaster,g);
+  // timber platform with a thick cushion and a few pillows
+  box(xa+0.05,xb-0.05,zo+0.2,az+0.45,sill-0.3,sill,M.oak,g);
+  box(xa+0.15,xb-0.15,zo+0.3,az+0.3,sill,sill+0.45,M.bed,g);
+  for(const [x,w] of [[xa+0.4,1.6],[xa+2.2,1.4],[xb-2.0,1.6]]) box(x,x+w,zo+0.35,zo+0.9,sill+0.45,sill+1.5,M.sofa,g);
+  // low planting along the outside of the bay
+  for(let x=xa;x<xb;x+=0.9){ const o=new THREE.Mesh(new THREE.IcosahedronGeometry(0.4+(x*7%3)*0.1,0),M.leaf[Math.floor(x*3)%4]); o.position.set(x+0.45,gl+0.45,zo-0.9); o.scale.y=1.3; o.castShadow=true; g.add(o); }
 }
 // reading nook: alcove pushed 2' into courtyard 02 so the corridor keeps its full width;
 // tall picture window on the alcove's outer wall, floating bench and shelf inside (the plan's BW position)
@@ -855,11 +853,11 @@ function airflow(sch){
 const DRAIN={
   A:{f:fA, box:[], spouts:[[8.5,31,-1,0,1.5,"west"]]},
   D:{f:fA, box:[], spouts:[[8.5,31,-1,0,1.5,"west"],[45.6,-3.3,0,-1,0,"slab"]]},
-  E:{f:fA, box:[], spouts:[[8.5,31,-1,0,1.5,"west"]]},
+  F:{f:fA, box:[], spouts:[[8.5,31,-1,0,1.5,"west"]]},
 };
 const RAINTXT={
   A:"The roof drains to eave gutters on the front garden side. Downpipes and one feature spout feed an underground pipe that runs down the west side, with the slope, to the canal behind the back fence. Each courtyard has a channel drain piped to the same canal.",
-  E:"Same as option A: the tiled roof drains to eave gutters on the front garden side, then down the west pipe run to the canal. Each courtyard has a channel drain piped to the same canal.",
+  F:"Same as option A: the roof drains to the front garden side, then down the west pipe run to the canal. The bed window bay sits under the roof overhang, and its small flat roof drips onto the back garden.",
   D:"The main roof drains exactly as in option A: to the front garden side, then down the west pipe run to the canal. The deck falls toward courtyard 03 and empties through one spout into a drained sump there.",
 };
 // underground drain runs (all options), drawn at y=0.25 when it rains; they fall with the land toward the canal
