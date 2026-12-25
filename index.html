@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Pannipitiya House Roof Study</title>
+<title>Pannipitiya House Roof Study</title><meta name="claude:search" content="An interactive 3D model of a single-storey house with a sloping roof, built from architect drawings. Switch between roof and window options, orbit the house, take a guided walk through the rooms, and toggle air flow, rain, night lights, solar panels and dimensions. A concept study, like an architectural massing model.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Public+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -109,8 +109,8 @@ select{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:4
   <aside class="panel">
     <header>
       <div class="eyebrow">CK/181 · Concept study, not for construction</div>
-      <h1>Three options for one plan</h1>
-      <p class="lede">Same rooms, same ground floor plan. Only the roof and the dining window change, so you can see what happens to the tall blind wall on grid 06 and to bedroom 01.</p>
+      <h1>Four options for one plan</h1>
+      <p class="lede">Same rooms, same ground floor plan. Only the roof, its finish and the dining window change, so you can see what happens to the tall blind wall on grid 06 and to bedroom 01.</p>
     </header>
 
     <section>
@@ -231,6 +231,8 @@ function canvasTex(w,h,draw,rep){
 }
 function speckle(g,w,h,base,cols,n,r){ g.fillStyle=base; g.fillRect(0,0,w,h); for(let i=0;i<n;i++){ g.fillStyle=cols[i%cols.length]; g.globalAlpha=0.35+Math.random()*0.5; g.beginPath(); g.arc(Math.random()*w,Math.random()*h,r*(0.4+Math.random()),0,7); g.fill(); } g.globalAlpha=1; }
 const TX={
+  seam: canvasTex(8,128,(g,w,h)=>{ g.fillStyle="#D8D8D8"; g.fillRect(0,0,w,h); g.fillStyle="#E4E4E4"; g.fillRect(0,40,w,48);
+    g.fillStyle="#FFFFFF"; g.fillRect(0,0,w,3); g.fillStyle="#8A8A8A"; g.fillRect(0,3,w,5); g.fillStyle="#C4C4C4"; g.fillRect(0,8,w,4); }),
   brick: canvasTex(384,128,(g,w,h)=>{ g.fillStyle="#8E8A80"; g.fillRect(0,0,w,h);
     const cols=["#A9573A","#B8653F","#9B4E34","#B4704C","#A25F44","#C07A55"];
     for(let r=0;r<4;r++){ const off=(r%2)*48; for(let c=-1;c<5;c++){ g.fillStyle=cols[(r*7+c*3+9)%cols.length]; g.fillRect(c*96+off+3,r*32+3,90,26);} } }),
@@ -375,6 +377,14 @@ SCHEMES.F={ key:"F", name:"A with a dining bed window", tag:"The architect's roo
   desc:"Everything is as drawn in option A except the dining room's sliding doors to the back garden (SD5). That opening becomes a bay pushed 2'-9\" out toward the paddy fields, the same idea as the reading nook on courtyard 02. Inside is a window bed the full width of the opening: a timber platform 1'-6\" above the dining floor with a thick cushion, deep enough to sit cross-legged or lie down. The outer glass is one large fixed pane with no splits, set in a bold dark frame that stands out from the wall like a picture frame. Narrow louvred slots in the two side walls let air through, and the high glass above the beam stays as drawn.",
   good:["A place to lie down and look at the paddy fields, right off the dining room.","The bay sits under the main roof's 3'-3\" overhang, so it stays dry in rain with the slides open.","The dining room gains about 35 sq ft of floor without moving any walls.","The high glass above the beam is unchanged, so the dining room keeps its light."],
   watch:["The dining room loses its garden door. You'd reach the back garden through the living room's SD4 doors or the back door by the washroom.","The bay needs its own small slab roof and a footing, or a cantilever from the floor slab; ask the engineer which.","Glass on the paddy side gets low morning and late sun; a deep reveal or blind on the outer glass helps."]};
+// option G: option A's roof shape and 8° pitch, re-clad in matt standing seam metal (the New Zealand photos)
+let SEAMCOL="charcoal"; try{ SEAMCOL=localStorage.getItem("roofStudy.seam")||"charcoal"; }catch(e){}
+const SEAM_COLS={charcoal:["Charcoal","#34373A","#25272A"],grey:["Light grey","#A3A8AB","#5E6367"]};
+SCHEMES.G={ key:"G", name:"A in standing seam metal", tag:"The architect's roof, re-clad in matt standing seam with slim dark edges", over:"Standing seam, falls to grid 01", seam:true,
+  panels:SCHEMES.A.panels.map(p=>Object.assign({},p)), east:[[0,52.5,fA(47.25)]], cler:[], tank:{x0:34,x1:47.25,z0:36.25,z1:42,y0:12.5,y1:19.5},
+  desc:"Same plan, same single 8° roof as option A, but the corrugated sheet is swapped for matt standing seam metal like your New Zealand photos: wide flat pans about 16\" apart, with thin upright ribs running down the slope and no screws on the surface. The fascia and gutters become slim and dark to match. Switch the roof between charcoal, as in the photos, and a light grey to compare.",
+  good:["Standing seam is made for low slopes (most systems are rated down to about 3°), so 8° suits it better than tiles or corrugated sheet.","Concealed clips instead of screws through the sheet, so far fewer places for a leak in monsoon rain.","Zinc-aluminium coated steel with a Colorbond-type paint lasts well inland at Pannipitiya.","The same roof shape, gutters and drawings as option A; only the sheet and edge details change."],
+  watch:["From the garden you will hardly see the roof surface. It slopes up away from you, so at eye level you see the slim fascia and the timber soffit, not the seams (see the eye-level views).","Charcoal gets much hotter in the sun than light grey; keep the foil and add insulation over the timber ceiling, or choose a light grey with a heat-reflective finish.","Costs more than corrugated sheet and needs a specialist installer with a seaming machine.","Metal is loud in heavy rain unless there's insulation or a sound-deadening underlay under it."]};
 // the roof sheet stops at the water tank slab (roof plan A-04), so split each panel around it
 const SHAFT={x0:43.3,x1:46.75,z0:36.75,z1:41.5};          // open to sky over the bedroom 01 washroom shower
 const SKY2={x0:9.375,x1:11.625,z0:17.8,z1:21.025};         // open to sky over the master washroom planter bay (Tharinda's choice)
@@ -614,6 +624,7 @@ function build(key){
   if(dyn){ scene.remove(dyn); disposeGroup(dyn); }
   dyn=new THREE.Group(); scene.add(dyn);
   const roofG=new THREE.Group(); roofG.name="roof"; dyn.add(roofG);
+  M.fascia.color.set(sch.seam?SEAM_COLS[SEAMCOL][2]:"#6B4A33");   // G: slim dark edges to match the roof
 
   // walls
   for(const [ax,az,bx,bz,kind,o={}] of WALLS){
@@ -655,8 +666,11 @@ function build(key){
     const g=prism(p.x0,zc,p.x1,zc,zs,p.f(p.x0)-th,p.f(p.x1)-th,p.f(p.x0),p.f(p.x1));
     let mats;
     if(p.slab){ mats=[M.slab,M.slab,texMat(TX.cement,xs/8,zs/8),M.soffit,M.slab,M.slab]; }
+    else if(sch.seam){ mats=[M.fascia,M.fascia,texMat(TX.seam,1,zs/1.333,{color:SEAM_COLS[SEAMCOL][1],roughness:0.72,metalness:0.25}),texMat(TX.ceiling,1,zs/1.4),M.fascia,M.fascia]; }
     else { mats=[M.fascia,M.fascia,texMat(TX.metal,1,zs/0.7,{roughness:0.45,metalness:0.55}),texMat(TX.ceiling,1,zs/1.4),M.fascia,M.fascia]; }
     const o=new THREE.Mesh(g,mats); o.castShadow=true; o.receiveShadow=true; roofG.add(o);
+    if(sch.seam&&!p.slab){ const rm=mats[2].clone(); rm.map=null; rm.color.set(SEAM_COLS[SEAMCOL][1]).multiplyScalar(1.12);   // the upright seams, 1-1/8" high
+      for(let z=Math.ceil(p.z0/1.333)*1.333;z<p.z1-0.1;z+=1.333) mesh(prism(p.x0,z,p.x1,z,0.06,p.f(p.x0),p.f(p.x1),p.f(p.x0)+0.1,p.f(p.x1)+0.1),rm,roofG,false); }
   }
   // parking roof columns
   for(const [x,z] of [[8.75,52.5],[30.5,55.3]]){ const t=under(sch,x,z); if(t) box(x-0.3,x+0.3,z-0.3,z+0.3,0,t,M.steel,dyn); }   // one free column at grid B (A-03)
@@ -862,9 +876,11 @@ const DRAIN={
   A:{f:fA, box:[], spouts:[[8.5,31,-1,0,1.5,"west"]]},
   D:{f:fA, box:[], spouts:[[8.5,31,-1,0,1.5,"west"],[45.6,-3.3,0,-1,0,"slab"]]},
   F:{f:fA, box:[], spouts:[[8.5,31,-1,0,1.5,"west"]]},
+  G:{f:fA, box:[], spouts:[[8.5,31,-1,0,1.5,"west"]]},
 };
 const RAINTXT={
   A:"The roof drains to eave gutters on the front garden side. Downpipes and one feature spout feed an underground pipe that runs down the west side, with the slope, to the canal behind the back fence. Each courtyard has a channel drain piped to the same canal.",
+  G:"Same as option A: the roof drains to eave gutters on the front garden side, then down the west pipe run to the canal. Standing seam sheds water fast and has no screw holes along the way.",
   F:"Same as option A: the roof drains to the front garden side, then down the west pipe run to the canal. The bed window bay sits under the roof overhang, and its small flat roof drips onto the back garden.",
   D:"The main roof drains exactly as in option A: to the front garden side, then down the west pipe run to the canal. The deck falls toward courtyard 03 and empties through one spout into a drained sump there.",
 };
@@ -1030,11 +1046,13 @@ $("#schemes").innerHTML=Object.values(SCHEMES).map(s=>{
 }).join("");
 function renderDetail(sch){
   $("#detail").innerHTML=`<h2>Option ${sch.key} · ${esc(sch.name)}</h2><p>${esc(sch.desc)}</p>
+  ${sch.seam?`<div class="btns" id="seamCol" style="margin:4px 0 14px">${Object.entries(SEAM_COLS).map(([k,v])=>`<button class="btn" data-c="${k}" aria-pressed="${k===SEAMCOL}">${v[0]} roof</button>`).join("")}</div>`:""}
   <dl class="stats">${stats(sch).map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
   <div class="lists"><div class="good"><h3>What works</h3><ul>${sch.good.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>
   <div class="watch"><h3>What to check</h3><ul>${sch.watch.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div></div>
   <h3 class="rainh">Rainwater</h3><p>${esc(RAINTXT[sch.key])}</p>`;
 }
+$("#detail").addEventListener("click",e=>{ const b=e.target.closest("#seamCol .btn"); if(!b) return; SEAMCOL=b.dataset.c; try{ localStorage.setItem("roofStudy.seam",SEAMCOL); }catch(e){} setScheme(current); });
 function setScheme(k){
   current=k; const sch=build(k); renderDetail(sch);
   document.querySelectorAll(".scheme").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===k));
